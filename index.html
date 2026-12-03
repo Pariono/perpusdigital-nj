@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpustakaan Digital MTs Nurul Jalal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- jsPDF for Automatic Digital PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        madrasah: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Islamic Subtle Geometric Hero Pattern */
+        .hero-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                              radial-gradient(rgba(245, 158, 11, 0.12) 1px, #064e3b 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+
+        /* Book Spine Effect */
+        .book-spine {
+            box-shadow: inset 10px 0 18px rgba(0, 0, 0, 0.25),
+                        inset 2px 0 4px rgba(255, 255, 255, 0.2),
+                        0 10px 20px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Print Media Rules for Official Report */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 16px;
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-madrasah-600 selection:text-white flex flex-col min-h-screen">
+
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+                <!-- Brand & Logo -->
+                <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchView('catalog')">
+                    <img src="https://i.ibb.co.com/Kcdf3y8b/img011.jpg"
+                         onerror="this.src='https://placehold.co/80x80/047857/ffffff?text=MTs'"
+                         alt="Logo MTs Nurul Jalal"
+                         class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover border-2 border-madrasah-600 shadow-sm bg-white p-0.5">
+                    <div>
+                        <span class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-madrasah-700">Perpustakaan Digital</span>
+                        <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">MTs Nurul Jalal</h1>
+                    </div>
+                </div>
+
+                <!-- Desktop Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-md mx-4">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="navSearchInput" placeholder="Cari judul buku, mata pelajaran, kelas..."
+                               class="w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-madrasah-600 focus:ring-2 focus:ring-madrasah-500/20 transition">
+                    </div>
+                </div>
+
+                <!-- Right Action Buttons -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button onclick="openStudentHistoryModal()"
+                            class="relative inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+                        <i data-lucide="bookmark-check" class="w-4 h-4 text-amber-600"></i>
+                        <span class="hidden sm:inline">Pinjaman Saya</span>
+                        <span id="activeLoanBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold">0</span>
+                    </button>
+
+                    <button id="adminNavBtn" onclick="handleAdminNavClick()"
+                            class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span id="adminNavText">Portal Admin</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="pb-3 md:hidden">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="mobileSearchInput" placeholder="Cari buku mata pelajaran MTs..."
+                           class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-madrasah-600 transition">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    <main class="flex-1 no-print">
+
+        <!-- ==================== VIEW 1: CATALOG / LANDING PAGE ==================== -->
+        <section id="catalogView">
+            <!-- Hero Banner -->
+            <div class="hero-pattern text-white py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-b-4 border-amber-500">
+                <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-8 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-amber-300 text-xs font-semibold">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Koleksi Lengkap Buku Teks Kemenag & Kurikulum Merdeka</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl lg:text-[40px] font-extrabold leading-tight tracking-tight">
+                            Jendela Ilmu & Literasi Digital <span class="text-amber-400">MTs Nurul Jalal</span>
+                        </h2>
+                        <p class="text-emerald-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+                            Akses seluruh buku pelajaran Rumpun PAI, Bahasa Arab, serta Mata Pelajaran Umum untuk Kelas VII, VIII, dan IX secara gratis. Baca langsung secara digital atau ajukan peminjaman buku fisik di perpustakaan madrasah.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <a href="#katalogSection" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                                <span>Jelajahi Koleksi Buku</span>
+                            </a>
+                            <button onclick="openStudentHistoryModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-sm transition">
+                                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                                <span>Cek Status Peminjaman</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats Box -->
+                    <div class="lg:col-span-4 grid grid-cols-2 gap-3 sm:gap-4">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:p-5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center mb-2.5">
+                                <i data-lucide="library" class="w-5 h-5"></i>
+                            </div>
+                            <p id="heroTotalBooks" class="text-2xl sm:text-3xl font-extrabold text-white">46</p>
+                            <p class="text-xs text-emerald-200 font-medium mt-0.5">Judul Buku Mapel</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:p-5">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center mb-2.5">
+                                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-white">VII–IX</p>
+                            <p class="text-xs text-emerald-200 font-medium mt-0.5">Semua Jenjang MTs</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:p-5">
+                            <div class="w-9 h-9 rounded-xl bg-sky-400/20 text-sky-300 flex items-center justify-center mb-2.5">
+                                <i data-lucide="tablet" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-white">24/7</p>
+                            <p class="text-xs text-emerald-200 font-medium mt-0.5">Akses E-Reader Online</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:p-5">
+                            <div class="w-9 h-9 rounded-xl bg-rose-400/20 text-rose-300 flex items-center justify-center mb-2.5">
+                                <i data-lucide="award" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-white">100%</p>
+                            <p class="text-xs text-emerald-200 font-medium mt-0.5">Gratis untuk Siswa</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Catalog Area -->
+            <div id="katalogSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+                <!-- Filter Controls Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm mb-8 space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Katalog Buku Mata Pelajaran</h3>
+                            <p id="filterSummaryText" class="text-xs sm:text-sm text-slate-500 mt-0.5">Menampilkan semua koleksi buku MTs Nurul Jalal</p>
+                        </div>
+                        <button onclick="resetFilters()" class="self-start md:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Reset Filter</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <!-- Grade Filter -->
+                        <div class="lg:col-span-5 space-y-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Filter Jenjang Kelas</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button data-grade="ALL" class="grade-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-madrasah-700 text-white shadow-sm transition">Semua Kelas</button>
+                                <button data-grade="Kelas VII" class="grade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Kelas VII</button>
+                                <button data-grade="Kelas VIII" class="grade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Kelas VIII</button>
+                                <button data-grade="Kelas IX" class="grade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Kelas IX</button>
+                                <button data-grade="Umum" class="grade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Referensi Umum</button>
+                            </div>
+                        </div>
+
+                        <!-- Category Filter -->
+                        <div class="lg:col-span-7 space-y-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Filter Rumpun / Kategori</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button data-category="ALL" class="cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition">Semua Rumpun</button>
+                                <button data-category="PAI & Bahasa Arab" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">PAI & Bahasa Arab</button>
+                                <button data-category="Mapel Umum" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Mapel Umum</button>
+                                <button data-category="Literasi & Referensi" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Literasi & Referensi</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Books Grid -->
+                <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Book cards rendered via JavaScript -->
+                </div>
+
+                <!-- Empty Search State -->
+                <div id="emptyCatalogState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center my-6">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="book-x" class="w-8 h-8"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-800">Buku Tidak Ditemukan</h4>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto mt-1 mb-5">Maaf, tidak ada judul buku atau mata pelajaran yang cocok dengan filter atau kata kunci pencarian Anda.</p>
+                    <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-sm font-semibold transition">
+                        Tampilkan Semua Koleksi
+                    </button>
+                </div>
+
+                <!-- Pagination Controls -->
+                <div id="catalogPaginationBar" class="mt-8 bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                    <p id="paginationInfo" class="text-xs sm:text-sm text-slate-600">Menampilkan 1–8 dari 46 buku</p>
+                    <div id="paginationButtons" class="flex flex-wrap items-center justify-center gap-1.5">
+                        <!-- Pagination buttons injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: ADMIN PORTAL DASHBOARD ==================== -->
+        <section id="adminView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <!-- Admin Header -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-madrasah-100 text-madrasah-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-madrasah-700">Portal Pustakawan</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Manajemen Perpustakaan MTs Nurul Jalal</h2>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="switchView('catalog')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Lihat Katalog</span>
+                    </button>
+                    <button onclick="printLibraryReport()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Cetak Laporan</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="book-copy" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500">Total Judul Buku</p>
+                        <p id="statTotalTitles" class="text-2xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500">Total Eksemplar Tersedia</p>
+                        <p id="statTotalCopies" class="text-2xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="book-up" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500">Sedang Dipinjam</p>
+                        <p id="statActiveLoans" class="text-2xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500">Siswa Peminjam Aktif</p>
+                        <p id="statUniqueStudents" class="text-2xl font-extrabold text-slate-900">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Navigation Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                <div class="inline-flex bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+                    <button id="tabBooksBtn" onclick="switchAdminTab('books')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-madrasah-700 text-white transition">
+                        Kelola Koleksi Buku
+                    </button>
+                    <button id="tabLoansBtn" onclick="switchAdminTab('loans')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                        Sirkulasi Peminjaman
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openBookFormModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Tambah Buku Baru</span>
+                    </button>
+                    <button onclick="openResetConfirmModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-xs sm:text-sm font-semibold transition" title="Reset data bawaan">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Reset Default</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Tab 1: Books CRUD Table -->
+            <div id="adminBooksTab" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 class="font-bold text-slate-800 text-base">Daftar Koleksi Buku Madrasah</h3>
+                    <div class="relative w-full sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="adminBookSearchInput" oninput="handleAdminBookSearch(this.value)" placeholder="Cari buku di tabel admin..."
+                               class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:bg-white focus:border-madrasah-600">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4">Buku & Mata Pelajaran</th>
+                                <th class="py-3.5 px-4">Kelas</th>
+                                <th class="py-3.5 px-4">Kategori</th>
+                                <th class="py-3.5 px-4 text-center">Stok</th>
+                                <th class="py-3.5 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBooksTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Admin Books Pagination -->
+                <div class="p-4 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p id="adminBooksPageInfo" class="text-xs text-slate-500">Menampilkan 1–10 dari 46 buku</p>
+                    <div id="adminBooksPageBtns" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Admin Tab 2: Loans Circulation Table -->
+            <div id="adminLoansTab" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Riwayat Sirkulasi Peminjaman Siswa</h3>
+                        <p class="text-xs text-slate-500">Klik tombol "Kembalikan" saat siswa mengembalikan buku fisik ke perpustakaan.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4">Nama Siswa & Kelas</th>
+                                <th class="py-3.5 px-4">Judul Buku</th>
+                                <th class="py-3.5 px-4">Tgl Pinjam & Kembali</th>
+                                <th class="py-3.5 px-4">Status</th>
+                                <th class="py-3.5 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminLoansTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Admin Loans Pagination -->
+                <div class="p-4 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p id="adminLoansPageInfo" class="text-xs text-slate-500">Menampilkan 0 data</p>
+                    <div id="adminLoansPageBtns" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER MADRASAH ==================== -->
+    <footer class="bg-slate-900 text-slate-300 border-t-4 border-madrasah-600 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+                <!-- Col 1: School Identity -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3.5">
+                        <img src="https://i.ibb.co.com/Kcdf3y8b/img011.jpg"
+                             onerror="this.src='https://placehold.co/80x80/047857/ffffff?text=MTs'"
+                             alt="Logo MTs Nurul Jalal"
+                             class="w-14 h-14 rounded-2xl object-cover bg-white p-1 border-2 border-amber-400 shadow-md">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Perpustakaan Digital</span>
+                            <h3 class="text-xl font-extrabold text-white">MTs Nurul Jalal</h3>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Pusat sumber belajar dan literasi digital resmi Madrasah Tsanawiyah Nurul Jalal. Mendukung kegiatan belajar mengajar berbasis teknologi informasi yang islami, unggul, dan berakhlak mulia.
+                    </p>
+                    <div class="flex items-start gap-2.5 text-sm text-slate-300 bg-slate-800/80 p-3.5 rounded-xl border border-slate-700/80">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+                        <span><strong class="text-white">Alamat Madrasah:</strong><br>Jl. Lintas Tebo-Bungo Km 02</span>
+                    </div>
+                </div>
+
+                <!-- Col 2: Quick Links -->
+                <div class="md:col-span-4 space-y-3">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-white">Kategori Koleksi Cepat</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li>
+                            <button onclick="filterQuickCategory('PAI & Bahasa Arab')" class="hover:text-amber-400 transition flex items-center gap-2">
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-madrasah-500"></i>
+                                <span>Rumpun PAI & Bahasa Arab (Kemenag)</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="filterQuickCategory('Mapel Umum')" class="hover:text-amber-400 transition flex items-center gap-2">
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-madrasah-500"></i>
+                                <span>Mata Pelajaran Umum (Kurikulum Merdeka)</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="filterQuickCategory('Literasi & Referensi')" class="hover:text-amber-400 transition flex items-center gap-2">
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-madrasah-500"></i>
+                                <span>Buku Literasi, Kamus & Ensiklopedia Islam</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="openStudentHistoryModal()" class="hover:text-amber-400 transition flex items-center gap-2">
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-madrasah-500"></i>
+                                <span>Cek Riwayat Peminjaman Siswa</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Library Hours -->
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-white">Jam Layanan Perpustakaan</h4>
+                    <div class="bg-slate-800/70 rounded-xl p-4 border border-slate-700/70 space-y-2.5 text-xs sm:text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Senin – Kamis</span>
+                            <span class="font-semibold text-white">07.30 – 14.30 WIB</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Jumat</span>
+                            <span class="font-semibold text-white">07.30 – 11.30 WIB</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Sabtu</span>
+                            <span class="font-semibold text-white">07.30 – 13.00 WIB</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-700 text-xs text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>E-Reader Digital Aktif 24 Jam</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <p>&copy; 2025 Perpustakaan Digital <strong>MTs Nurul Jalal</strong> — Jl. Lintas Tebo-Bungo Km 02. Hak Cipta Dilindungi.</p>
+                <p>Sistem Informasi Perpustakaan Madrasah Tsanawiyah</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: E-READER DIGITAL ==================== -->
+    <div id="readerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 no-print">
+        <div id="readerContainer" class="bg-white text-slate-800 w-full max-w-4xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 transition-colors duration-200">
+            <!-- Reader Top Bar -->
+            <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/90">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-madrasah-700 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span id="readerMetaBadge" class="text-[11px] font-bold uppercase tracking-wider text-madrasah-700 block">Kelas VII • PAI</span>
+                        <h3 id="readerBookTitle" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Judul Buku</h3>
+                    </div>
+                </div>
+
+                <!-- Reader Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Theme Switchers -->
+                    <button onclick="setReaderTheme('light')" title="Mode Terang" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-bold hover:ring-2 ring-madrasah-500">Terang</button>
+                    <button onclick="setReaderTheme('sepia')" title="Mode Sepia" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-[#f4ecd8] text-[#5b4636] text-xs font-bold hover:ring-2 ring-amber-500">Sepia</button>
+                    <button onclick="setReaderTheme('dark')" title="Mode Gelap" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-100 text-xs font-bold hover:ring-2 ring-sky-500">Gelap</button>
+
+                    <!-- Font Size -->
+                    <div class="hidden sm:flex items-center border border-slate-300 rounded-lg overflow-hidden ml-1">
+                        <button onclick="changeReaderFont(-10)" class="px-2.5 py-1.5 bg-white text-slate-700 hover:bg-slate-100 text-xs font-bold">A-</button>
+                        <button onclick="changeReaderFont(10)" class="px-2.5 py-1.5 bg-white text-slate-700 hover:bg-slate-100 text-xs font-bold border-l border-slate-300">A+</button>
+                    </div>
+
+                    <!-- Download PDF Button inside E-Reader -->
+                    <button onclick="downloadActiveReaderPdf()" title="Unduh E-Book PDF"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+                        <i data-lucide="file-down" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Unduh PDF</span>
+                    </button>
+
+                    <button onclick="closeReaderModal()" class="ml-1 p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reader Body (Sidebar Chapters + Content) -->
+            <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+                <!-- Chapter List -->
+                <aside class="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-200/80 p-3 sm:p-4 overflow-x-auto md:overflow-y-auto shrink-0 bg-slate-50/50">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 hidden md:block">Daftar Bab / Materi</p>
+                    <div id="readerChapterList" class="flex md:flex-col gap-2">
+                        <!-- Chapter buttons injected by JS -->
+                    </div>
+                </aside>
+
+                <!-- Reading Canvas -->
+                <div id="readerScrollArea" class="flex-1 p-5 sm:p-8 overflow-y-auto leading-relaxed">
+                    <!-- Embedded PDF Viewer Banner (Shown if book has uploaded PDF) -->
+                    <div id="readerPdfEmbedBox" class="hidden max-w-3xl mx-auto mb-6">
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-rose-800 uppercase">Dokumen E-Book PDF Tersedia</p>
+                                    <p id="readerPdfFileName" class="text-xs sm:text-sm font-semibold text-slate-800 truncate max-w-xs sm:max-w-md">buku-digital.pdf</p>
+                                </div>
+                            </div>
+                            <button onclick="downloadActiveReaderPdf()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Download File PDF</span>
+                            </button>
+                        </div>
+                        <iframe id="readerPdfIframe" class="w-full h-[55vh] rounded-xl border border-slate-300 bg-slate-100" title="Pratinjau PDF"></iframe>
+                    </div>
+
+                    <div id="readerTextWrapper" class="max-w-2xl mx-auto space-y-5">
+                        <div class="pb-4 border-b border-current/15">
+                            <span id="readerChapterTag" class="text-xs font-bold uppercase tracking-wider opacity-70">BAB 1</span>
+                            <h4 id="readerChapterTitle" class="text-xl sm:text-2xl font-extrabold mt-1">Judul Bab</h4>
+                        </div>
+                        <div id="readerChapterContent" class="space-y-4 text-base">
+                            <!-- Content injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reader Bottom Navigation -->
+            <div class="px-4 sm:px-6 py-3 border-t border-slate-200/80 bg-slate-50/90 flex items-center justify-between gap-3">
+                <button id="prevChapterBtn" onclick="navigateChapter(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 disabled:opacity-40">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span>Bab Sebelumnya</span>
+                </button>
+                <span id="readerProgressText" class="text-xs font-semibold text-slate-500">Bab 1 dari 3</span>
+                <button id="nextChapterBtn" onclick="navigateChapter(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-madrasah-700 text-white text-xs sm:text-sm font-semibold hover:bg-madrasah-800 disabled:opacity-40">
+                    <span>Bab Selanjutnya</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: BORROW BOOK MODAL ==================== -->
+    <div id="borrowModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-madrasah-800 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="book-plus" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-bold text-base">Formulir Peminjaman Buku</h3>
+                </div>
+                <button onclick="closeBorrowModal()" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitBorrowForm(event)" class="p-6 space-y-4">
+                <input type="hidden" id="borrowBookId">
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <p class="text-[11px] font-bold uppercase text-madrasah-700">Buku yang Dipinjam</p>
+                    <p id="borrowBookTitleDisplay" class="text-sm font-extrabold text-slate-900 mt-0.5">-</p>
+                    <p id="borrowBookStockDisplay" class="text-xs text-slate-600 mt-1">Stok tersedia: -</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+                    <input type="text" id="studentNameInput" required placeholder="Contoh: Ahmad Fauzan"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kelas *</label>
+                        <select id="studentClassInput" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-madrasah-600">
+                            <option value="">Pilih Kelas</option>
+                            <option value="7A">Kelas 7A</option>
+                            <option value="7B">Kelas 7B</option>
+                            <option value="8A">Kelas 8A</option>
+                            <option value="8B">Kelas 8B</option>
+                            <option value="9A">Kelas 9A</option>
+                            <option value="9B">Kelas 9B</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Durasi Pinjam *</label>
+                        <select id="borrowDurationInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-madrasah-600">
+                            <option value="7">7 Hari (1 Minggu)</option>
+                            <option value="14">14 Hari (2 Minggu)</option>
+                            <option value="30">30 Hari (1 Bulan)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeBorrowModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-sm font-bold shadow-sm">Konfirmasi Pinjam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: STUDENT LOAN HISTORY ==================== -->
+    <div id="studentHistoryModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 bg-amber-500 text-slate-950 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+                    <h3 class="font-extrabold text-base">Daftar Peminjaman Buku Siswa</h3>
+                </div>
+                <button onclick="closeStudentHistoryModal()" class="text-slate-900/80 hover:text-slate-950">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="studentHistoryList" class="p-6 overflow-y-auto space-y-3 flex-1">
+                <!-- Loans injected by JS -->
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+                <span class="text-xs text-slate-500">Pengembalian buku fisik dilakukan melalui Pustakawan / Admin.</span>
+                <button onclick="closeStudentHistoryModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: ADMIN LOGIN MODAL ==================== -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-6 text-center bg-gradient-to-b from-madrasah-50 to-white border-b border-slate-100">
+                <img src="https://i.ibb.co.com/Kcdf3y8b/img011.jpg"
+                     onerror="this.src='https://placehold.co/80x80/047857/ffffff?text=MTs'"
+                     alt="Logo MTs Nurul Jalal"
+                     class="w-16 h-16 rounded-2xl object-cover mx-auto mb-3 border-2 border-madrasah-600 shadow-md bg-white p-0.5">
+                <h3 class="text-lg font-extrabold text-slate-900">Login Portal Pustakawan</h3>
+                <p class="text-xs text-slate-500 mt-1">MTs Nurul Jalal — Jl. Lintas Tebo-Bungo Km 02</p>
+            </div>
+
+            <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Username Admin</label>
+                    <input type="text" id="adminUsernameInput" required value="admin" placeholder="admin"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="adminPasswordInput" required value="nuruljalal" placeholder="••••••••"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600">
+                </div>
+                <p class="text-[11px] text-slate-500 bg-slate-100 px-3 py-2 rounded-lg">
+                    Akun Default: <code class="font-bold text-madrasah-700">admin</code> / <code class="font-bold text-madrasah-700">nuruljalal</code>
+                </p>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs font-bold shadow-sm">Masuk Dashboard</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: ADD / EDIT BOOK CRUD MODAL ==================== -->
+    <div id="bookFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-madrasah-800 text-white flex items-center justify-between">
+                <h3 id="bookFormModalTitle" class="font-bold text-base">Tambah Koleksi Buku Baru</h3>
+                <button onclick="closeBookFormModal()" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitBookForm(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="editBookId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Lengkap Buku *</label>
+                    <input type="text" id="bookTitleInput" required placeholder="Contoh: Fikih MTs Kelas VII"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran *</label>
+                        <input type="text" id="bookSubjectInput" required placeholder="Contoh: Fikih"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang Kelas *</label>
+                        <select id="bookGradeInput" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-madrasah-600">
+                            <option value="Kelas VII">Kelas VII</option>
+                            <option value="Kelas VIII">Kelas VIII</option>
+                            <option value="Kelas IX">Kelas IX</option>
+                            <option value="Umum">Umum</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Rumpun *</label>
+                        <select id="bookCategoryInput" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-madrasah-600">
+                            <option value="PAI & Bahasa Arab">PAI & Bahasa Arab</option>
+                            <option value="Mapel Umum">Mapel Umum</option>
+                            <option value="Literasi & Referensi">Literasi & Referensi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Penerbit *</label>
+                        <input type="text" id="bookPublisherInput" required value="Kemenag RI"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Stok *</label>
+                        <input type="number" id="bookStockInput" required min="0" value="25"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Singkat Buku *</label>
+                    <textarea id="bookDescInput" rows="2" required placeholder="Ringkasan materi pembelajaran dalam buku ini..."
+                              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Materi Ringkas E-Reader (Bab 1) *</label>
+                    <textarea id="bookContentInput" rows="3" required placeholder="Tulis ringkasan materi utama yang dapat dibaca siswa di E-Reader..."
+                              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-madrasah-600"></textarea>
+                </div>
+
+                <!-- Upload / Link File PDF E-Book -->
+                <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                            <i data-lucide="file-up" class="w-4 h-4 text-rose-600"></i>
+                            <span>Upload File E-Book PDF (Opsional)</span>
+                        </label>
+                        <button type="button" id="clearPdfUploadBtn" onclick="clearUploadedPdf()" class="hidden text-[11px] font-bold text-rose-600 hover:underline">
+                            Hapus PDF
+                        </button>
+                    </div>
+
+                    <input type="file" id="bookPdfFileInput" accept="application/pdf,.pdf" onchange="handlePdfFileSelect(event)"
+                           class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-600 file:text-white hover:file:bg-rose-700 cursor-pointer">
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Atau Masukkan Tautan/URL PDF Langsung:</label>
+                        <input type="url" id="bookPdfUrlInput" placeholder="https://contoh.com/buku-mapel.pdf"
+                               class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-rose-500">
+                    </div>
+
+                    <p id="pdfUploadStatusText" class="text-[11px] text-slate-500">
+                        Belum ada file PDF diunggah. Maksimal ukuran file lokal ±3 MB agar tersimpan lancar di browser.
+                    </p>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeBookFormModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs font-bold shadow-sm">Simpan Koleksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 6: CONFIRMATION DIALOG (NO alert/confirm) ==================== -->
+    <div id="confirmDialogModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h4 id="confirmDialogTitle" class="text-base font-extrabold text-slate-900">Konfirmasi Tindakan</h4>
+                <p id="confirmDialogMessage" class="text-xs sm:text-sm text-slate-500 mt-1">Apakah Anda yakin ingin melanjutkan?</p>
+            </div>
+            <div class="flex items-center justify-center gap-2.5 pt-2">
+                <button onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+                <button id="confirmDialogProceedBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+    <!-- ==================== PRINTABLE OFFICIAL REPORT AREA ==================== -->
+    <div id="printArea" class="hidden"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // ==================== 1. KONFIGURASI & DATA BUKU LENGKAP MTs ====================
+        const STORAGE_KEYS = {
+            BOOKS: 'mts_nurul_jalal_books_v3',
+            LOANS: 'mts_nurul_jalal_loans_v3',
+            ADMIN: 'mts_nurul_jalal_admin_v3'
+        };
+
+        const ITEMS_PER_PAGE = 8;
+        const ADMIN_ITEMS_PER_PAGE = 10;
+
+        let booksData = [];
+        let loansData = [];
+        let isAdminLoggedIn = false;
+
+        let currentFilters = {
+            grade: 'ALL',
+            category: 'ALL',
+            search: ''
+        };
+
+        let currentPage = 1;
+        let adminBooksPage = 1;
+        let adminLoansPage = 1;
+        let adminBookSearchQuery = '';
+
+        // Reader State
+        let activeReaderBook = null;
+        let activeChapterIndex = 0;
+        let readerFontPercent = 100;
+
+        // Temporary PDF Upload State for Admin Form
+        let tempUploadedPdfData = null;
+        let tempUploadedPdfName = '';
+
+        // Data Awal Lengkap 46 Judul Buku Mata Pelajaran MTs
+        function buildInitialBooks() {
+            const rawCatalog = [
+                // --- RUMPUN PAI & BAHASA ARAB (KEMENAG RI) KELAS VII ---
+                { subject: "Al-Qur'an Hadis", grade: "Kelas VII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 35, gradient: "from-emerald-700 to-teal-900", desc: "Mempelajari kedudukan Al-Qur'an dan Hadis, hukum bacaan Mad Thabi'i, serta ayat-ayat tentang kekuasaan dan rahmat Allah SWT." },
+                { subject: "Akidah Akhlak", grade: "Kelas VII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 34, gradient: "from-teal-700 to-emerald-900", desc: "Membahas dasar-dasar akidah Islam, sifat wajib-mustahil-jaiz Allah, Asmaul Husna, akhlak terpuji (tobat, taat, istiqamah), dan keteladanan Nabi Sulaiman AS." },
+                { subject: "Fikih", grade: "Kelas VII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 36, gradient: "from-green-700 to-emerald-950", desc: "Panduan lengkap bersuci (thaharah), salat fardu lima waktu, salat berjamaah, zikir dan doa setelah salat, serta salat Jumat dan salat jamak-qashar." },
+                { subject: "Sejarah Kebudayaan Islam (SKI)", grade: "Kelas VII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 32, gradient: "from-amber-700 to-yellow-900", desc: "Sejarah dakwah Nabi Muhammad SAW periode Makkah dan Madinah serta kepemimpinan Khulafaur Rasyidin membangun peradaban Islam." },
+                { subject: "Bahasa Arab", grade: "Kelas VII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 35, gradient: "from-cyan-700 to-teal-900", desc: "Keterampilan istima', kalam, qira'ah, dan kitabah dengan tema At-Ta'aruf, Al-Marafiq Al-Madrasiyyah, Al-Adawat Al-Madrasiyyah, dan Al-'Unwan." },
+
+                // --- RUMPUN PAI & BAHASA ARAB (KEMENAG RI) KELAS VIII ---
+                { subject: "Al-Qur'an Hadis", grade: "Kelas VIII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 33, gradient: "from-emerald-700 to-teal-900", desc: "Hukum bacaan Mad 'Iwad, Mad Layyin, dan Mad 'Arid Lissukun serta hadis tentang berbagi infak sedekah dan menghindari gaya hidup materialistis." },
+                { subject: "Akidah Akhlak", grade: "Kelas VIII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", publisher: "Kemenag RI", stock: 31, gradient: "from-teal-700 to-emerald-900", desc: "Keistimewaan Al-Qur'an, mukjizat dan kejadian luar biasa (karamah, ma'unah, irhas), akhlak terpuji ikhtiar, tawakal, sabar, syukur, dan qana'ah." },
+                { subject: "Fikih", grade: "Kelas VIII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 34, gradient: "from-green-700 to-emerald-950", desc: "Ketentuan sujud syukur dan sujud tilawah, ibadah puasa wajib dan sunah, zakat fitrah dan zakat mal, serta sedekah, hibah, dan hadiah." },
+                { subject: "Sejarah Kebudayaan Islam (SKI)", grade: "Kelas VIII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 30, gradient: "from-amber-700 to-yellow-900", desc: "Sejarah berdirinya Dinasti Umayyah, Dinasti Abbasiyah, kemajuan ilmu pengetahuan Islam pada masa keemasan, serta Dinasti Ayyubiyah." },
+                { subject: "Bahasa Arab", grade: "Kelas VIII", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 32, gradient: "from-cyan-700 to-teal-900", desc: "Percakapan dan tata bahasa Arab bertema As-Sa'ah (Jam), Yaumiyyatuna (Keseharian), Al-Hiwayah (Hobi), Ar-Riyadhah (Olahraga), dan 'Iyadatul Maridh." },
+
+                // --- RUMPUN PAI & BAHASA ARAB (KEMENAG RI) KELAS IX ---
+                { subject: "Al-Qur'an Hadis", grade: "Kelas IX", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 30, gradient: "from-emerald-700 to-teal-900", desc: "Hukum bacaan Mad Lazim Mukhaffaf Kilmi, Mutsaqqal Kilmi, Mad Lazim Harfi, jujur dalam muamalah, dan hadis menuntut ilmu." },
+                { subject: "Akidah Akhlak", grade: "Kelas IX", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 29, gradient: "from-teal-700 to-emerald-900", desc: "Iman kepada Hari Akhir, alam barzakh, yaumul ba'ats, hisab, mizan, surga dan neraka, iman kepada Qada dan Qadar, serta adab pergaulan remaja Islami." },
+                { subject: "Fikih", grade: "Kelas IX", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 31, gradient: "from-green-700 to-emerald-950", desc: "Penyembelihan hewan, kurban dan akikah, jual beli, khiyar, qirad, riba, pinjam-meminjam ('ariyah), utang-piutang, gadai (rahn), dan pengurusan jenazah." },
+                { subject: "Sejarah Kebudayaan Islam (SKI)", grade: "Kelas IX", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 28, gradient: "from-amber-700 to-yellow-900", desc: "Sejarah masuknya Islam di Nusantara, kerajaan-kerajaan Islam di Indonesia, peran Walisongo dalam dakwah, serta pesantren dan tradisi Islam Nusantara." },
+                { subject: "Bahasa Arab", grade: "Kelas IX", category: "PAI & Bahasa Arab", publisher: "Kemenag RI", stock: 30, gradient: "from-cyan-700 to-teal-900", desc: "Materi bahasa Arab tingkat lanjut bertema Ra'sus Sanah Al-Hijriyyah, Al-Hafl bi Maulidir Rasul, Nuzulul Qur'an, Jamalut Thabi'ah, dan Khaliqul 'Alam." },
+
+                // --- MATA PELAJARAN UMUM (KURIKULUM MERDEKA) KELAS VII ---
+                { subject: "Pendidikan Pancasila", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 35, gradient: "from-red-700 to-rose-900", desc: "Sejarah kelahiran Pancasila, norma dan UUD NRI Tahun 1945, keberagaman suku, agama, ras, dan antargolongan dalam bingkai Bhinneka Tunggal Ika." },
+                { subject: "Bahasa Indonesia", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 36, gradient: "from-blue-700 to-indigo-900", desc: "Menjelajahi teks deskripsi, puisi rakyat dan cerita fantasi, teks prosedur, teks berita eksplanasi, serta mengenal buku fiksi dan nonfiksi." },
+                { subject: "Matematika", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 38, gradient: "from-indigo-700 to-violet-950", desc: "Bilangan bulat, bilangan rasional, rasio dan proporsi, bentuk aljabar, kesebangunan bangun datar, serta penyajian data dan diagram." },
+                { subject: "Ilmu Pengetahuan Alam (IPA)", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 35, gradient: "from-sky-700 to-blue-900", desc: "Hakikat ilmu sains dan metode ilmiah, zat dan perubahannya, suhu-kalor-pemuaian, gerak dan gaya, klasifikasi makhluk hidup, serta ekologi." },
+                { subject: "Ilmu Pengetahuan Sosial (IPS)", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 34, gradient: "from-orange-700 to-amber-900", desc: "Keluarga awal kehidupan, keberagaman lingkungan sekitar, potensi ekonomi lingkungan, serta pemberdayaan masyarakat." },
+                { subject: "Bahasa Inggris (English for Nusantara)", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 35, gradient: "from-purple-700 to-indigo-900", desc: "Komunikasi dasar bahasa Inggris: About Me, Culinary and Me, Home Sweet Home, My School Activities, dan This is My School." },
+                { subject: "Informatika", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 32, gradient: "from-slate-700 to-slate-950", desc: "Berpikir komputasional, teknologi informasi dan komunikasi (TIK), sistem komputer, jaringan komputer dan internet, analisis data, serta algoritma pemrograman." },
+                { subject: "Seni Budaya & Prakarya", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 30, gradient: "from-pink-700 to-rose-900", desc: "Menggambar ragam hias, bernyanyi unisono, gerak tari tradisional, kerajinan bahan alam lunak, serta pengolahan buah dan sayuran." },
+                { subject: "PJOK", grade: "Kelas VII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 30, gradient: "from-lime-700 to-green-900", desc: "Permainan bola besar dan bola kecil, atletik jalan cepat dan lari jarak pendek, pencak silat, kebugaran jasmani, serta pola makan sehat." },
+
+                // --- MATA PELAJARAN UMUM (KURIKULUM MERDEKA) KELAS VIII ---
+                { subject: "Pendidikan Pancasila", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 34, gradient: "from-red-700 to-rose-900", desc: "Kedudukan dan fungsi Pancasila sebagai dasar negara, tata urutan peraturan perundang-undangan nasional, serta semangat kebangkitan nasional." },
+                { subject: "Bahasa Indonesia", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 35, gradient: "from-blue-700 to-indigo-900", desc: "Menulis teks laporan hasil observasi, iklan-slogan-poster, artikel ilmiah populer, mengulas karya fiksi, serta menciptakan puisi dan pidato." },
+                { subject: "Matematika", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 36, gradient: "from-indigo-700 to-violet-950", desc: "Bilangan berpangkat dan bentuk akar, Teorema Pythagoras, persamaan dan pertidaksamaan linear satu variabel, relasi dan fungsi, serta statistika." },
+                { subject: "Ilmu Pengetahuan Alam (IPA)", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 34, gradient: "from-sky-700 to-blue-900", desc: "Pengenalan sel, struktur dan fungsi tubuh makhluk hidup, usaha-energi-pesawat sederhana, getaran-gelombang-cahaya, serta unsur-senyawa-campuran." },
+                { subject: "Ilmu Pengetahuan Sosial (IPS)", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 33, gradient: "from-orange-700 to-amber-900", desc: "Kondisi geografis dan pelestarian sumber daya alam, kemajemukan masyarakat Indonesia, nasionalisme dan jati diri bangsa, serta pembangunan perekonomian." },
+                { subject: "Bahasa Inggris (English for Nusantara)", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 34, gradient: "from-purple-700 to-indigo-900", desc: "Celebrating Independence Day, Kindness Begins with Me, Love Our World, No Littering, dan Embrace Yourself." },
+                { subject: "Informatika", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 31, gradient: "from-slate-700 to-slate-950", desc: "Fungsi dan himpunan dalam berpikir komputasional, integrasi aplikasi perkantoran, perangkat keras dan pengalamatan memori, serta pemrograman visual Scratch/Blockly." },
+                { subject: "Seni Budaya & Prakarya", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 29, gradient: "from-pink-700 to-rose-900", desc: "Menggambar ilustrasi dan poster, lagu daerah nusantara, kerajinan bahan limbah keras organik, serta pengolahan serealia dan umbi." },
+                { subject: "PJOK", grade: "Kelas VIII", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 29, gradient: "from-lime-700 to-green-900", desc: "Teknik dasar sepak bola, bola voli, bola basket, bulu tangkis, lompat jauh, senam lantai, serta pencegahan pergaulan bebas." },
+
+                // --- MATA PELAJARAN UMUM (KURIKULUM MERDEKA) KELAS IX ---
+                { subject: "Pendidikan Pancasila", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 32, gradient: "from-red-700 to-rose-900", desc: "Hubungan Pancasila dengan UUD 1945, Bhinneka Tunggal Ika, dan NKRI, hak dan kewajiban warga negara, serta menjaga keutuhan wilayah NKRI." },
+                { subject: "Bahasa Indonesia", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 33, gradient: "from-blue-700 to-indigo-900", desc: "Demi Keluarga (teks deskripsi keluarga), buku-buku berbicara, komunikasi ujung jari, teks diskusi, teks cerita inspiratif, dan merencanakan masa depan." },
+                { subject: "Matematika", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 35, gradient: "from-indigo-700 to-violet-950", desc: "Sistem persamaan linear dua variabel (SPLDV), bangun ruang sisi lengkung (tabung, kerucut, bola), transformasi geometri, dan peluang." },
+                { subject: "Ilmu Pengetahuan Alam (IPA)", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 32, gradient: "from-sky-700 to-blue-900", desc: "Pertumbuhan dan perkembangan, sistem koordinasi-reproduksi-homeostasis manusia, tekanan zat, listrik-magnet-energi alternatif, dan pewarisan sifat." },
+                { subject: "Ilmu Pengetahuan Sosial (IPS)", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 31, gradient: "from-orange-700 to-amber-900", desc: "Manusia dan perubahan sosial, perkembangan ekonomi digital dan literasi finansial, tantangan pembangunan Indonesia, serta kerja sama dunia." },
+                { subject: "Bahasa Inggris (English for Nusantara)", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 32, gradient: "from-purple-700 to-indigo-900", desc: "Exploring Fauna of Indonesia, Taking Trips, Journey to Fantasy Worlds, Upcycling Used Materials, dan Digital Life." },
+                { subject: "Informatika", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 30, gradient: "from-slate-700 to-slate-950", desc: "Struktur data graf dan pohon, pembuatan blog dan vlog edukatif, keamanan informasi dan privasi digital, serta pemrograman modular dan IoT sederhana." },
+                { subject: "Seni Budaya & Prakarya", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 28, gradient: "from-pink-700 to-rose-900", desc: "Seni lukis dan seni patung, pameran karya seni, musik ansambel modern, kerajinan berbasis media campuran, serta pengolahan hasil peternakan dan perikanan." },
+                { subject: "PJOK", grade: "Kelas IX", category: "Mapel Umum", publisher: "Kemendikbudristek", stock: 28, gradient: "from-lime-700 to-green-900", desc: "Strategi permainan beregu, tolak peluru dan lempar cakram, kebugaran jasmani terukur, aktivitas ritmik, serta pertolongan pertama pada kecelakaan (P3K)." },
+
+                // --- BUKU LITERASI, KAMUS & REFERENSI UMUM ---
+                { subject: "Kamus Arab - Indonesia Al-Munawwir", grade: "Umum", category: "Literasi & Referensi", publisher: "Pustaka Progressif", stock: 18, gradient: "from-emerald-800 to-slate-900", desc: "Kamus referensi standar santri dan siswa madrasah untuk mencari akar kata (fi'il madhi-mudhari'-mashdar) dan makna kosakata bahasa Arab." },
+                { subject: "Ensiklopedia Ilmuwan & Peradaban Islam", grade: "Umum", category: "Literasi & Referensi", publisher: "Gema Insani", stock: 20, gradient: "from-amber-700 to-stone-900", desc: "Mengenal kontribusi ilmuwan muslim dunia seperti Al-Khawarizmi, Ibnu Sina, Al-Biruni, dan Ibnu Al-Haytham dalam perkembangan sains modern." },
+                { subject: "Kisah Teladan 25 Nabi & Rasul", grade: "Umum", category: "Literasi & Referensi", publisher: "Mizan Pustaka", stock: 22, gradient: "from-teal-800 to-cyan-950", desc: "Kumpulan kisah penuh hikmah perjalanan dakwah 25 Nabi dan Rasul pilihan Allah SWT sebagai teladan karakter mulia bagi generasi muda." },
+                { subject: "Panduan Praktis Ilmu Tajwid & Tahsin", grade: "Umum", category: "Literasi & Referensi", publisher: "Pustaka Imam Syafi'i", stock: 25, gradient: "from-green-800 to-teal-950", desc: "Pedoman makharijul huruf, sifatul huruf, hukum nun sukun/tanwin, mim sukun, serta kaidah waqaf dan ibtida' dalam membaca Al-Qur'an secara tartil." }
+            ];
+
+            return rawCatalog.map((item, idx) => {
+                const title = item.grade === "Umum" ? item.subject : `${item.subject} — ${item.grade}`;
+                return {
+                    id: `BOOK-${String(idx + 1).padStart(3, '0')}`,
+                    title: title,
+                    subject: item.subject,
+                    grade: item.grade,
+                    category: item.category,
+                    publisher: item.publisher,
+                    stock: item.stock,
+                    gradient: item.gradient,
+                    description: item.desc,
+                    chapters: [
+                        {
+                            title: `Bab 1: Pengantar & Konsep Dasar ${item.subject}`,
+                            content: `${item.desc}\n\nPada bagian awal pembelajaran ${title} di MTs Nurul Jalal, peserta didik diajak memahami kerangka dasar konsep, tujuan kompetensi, serta nilai-nilai karakter yang terkandung di dalamnya. Pemahaman yang kuat pada konsep dasar akan memudahkan siswa mengikuti materi lanjutan pada bab berikutnya.`
+                        },
+                        {
+                            title: `Bab 2: Pendalaman Materi & Analisis Penerapan`,
+                            content: `Dalam bab ini, siswa mendalami pokok bahasan inti ${item.subject} (${item.grade}) melalui contoh-contoh kontekstual dalam kehidupan sehari-hari di lingkungan keluarga, madrasah, dan masyarakat.\n\nSetiap sub-materi disusun secara sistematis mengikuti standar kurikulum ${item.publisher} agar siswa mampu berpikir kritis, kreatif, serta mengamalkan ilmu yang diperoleh dengan penuh tanggung jawab.`
+                        },
+                        {
+                            title: `Bab 3: Rangkuman, Refleksi & Evaluasi Mandiri`,
+                            content: `Rangkuman Inti Pembelajaran:\n1. Memahami prinsip utama dan istilah kunci dalam mata pelajaran ${item.subject}.\n2. Mampu menerapkan pengetahuan dan keterampilan secara mandiri maupun berkelompok.\n3. Membiasakan sikap jujur, disiplin, dan semangat menuntut ilmu sebagai pelajar MTs Nurul Jalal.\n\nSilakan diskusikan latihan soal di kelas bersama Bapak/Ibu Guru pengampu mata pelajaran.`
+                        }
+                    ]
+                };
+            });
+        }
+
+        // ==================== 2. INISIALISASI & LOCAL STORAGE ====================
+        function initApp() {
+            loadFromStorage();
+            setupEventListeners();
+            updateAdminNavUI();
+            updateActiveLoanBadge();
+            renderCatalog();
+            lucide.createIcons();
+        }
+
+        function loadFromStorage() {
+            try {
+                const storedBooks = localStorage.getItem(STORAGE_KEYS.BOOKS);
+                booksData = storedBooks ? JSON.parse(storedBooks) : buildInitialBooks();
+                if (!storedBooks) saveBooksToStorage();
+            } catch (err) {
+                booksData = buildInitialBooks();
+            }
+
+            try {
+                const storedLoans = localStorage.getItem(STORAGE_KEYS.LOANS);
+                loansData = storedLoans ? JSON.parse(storedLoans) : [];
+            } catch (err) {
+                loansData = [];
+            }
+
+            isAdminLoggedIn = localStorage.getItem(STORAGE_KEYS.ADMIN) === 'true';
+        }
+
+        function saveBooksToStorage() {
+            localStorage.setItem(STORAGE_KEYS.BOOKS, JSON.stringify(booksData));
+        }
+
+        function saveLoansToStorage() {
+            localStorage.setItem(STORAGE_KEYS.LOANS, JSON.stringify(loansData));
+            updateActiveLoanBadge();
+        }
+
+        function setupEventListeners() {
+            const navSearch = document.getElementById('navSearchInput');
+            const mobileSearch = document.getElementById('mobileSearchInput');
+
+            const handleSearch = (val) => {
+                currentFilters.search = val.toLowerCase().trim();
+                currentPage = 1;
+                if (navSearch && navSearch.value !== val) navSearch.value = val;
+                if (mobileSearch && mobileSearch.value !== val) mobileSearch.value = val;
+                renderCatalog();
+            };
+
+            navSearch?.addEventListener('input', (e) => handleSearch(e.target.value));
+            mobileSearch?.addEventListener('input', (e) => handleSearch(e.target.value));
+
+            document.querySelectorAll('.grade-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilters.grade = btn.dataset.grade;
+                    currentPage = 1;
+                    document.querySelectorAll('.grade-btn').forEach(b => {
+                        const isActive = b === btn;
+                        b.className = isActive
+                            ? 'grade-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-madrasah-700 text-white shadow-sm transition'
+                            : 'grade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                    });
+                    renderCatalog();
+                });
+            });
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilters.category = btn.dataset.category;
+                    currentPage = 1;
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        const isActive = b === btn;
+                        b.className = isActive
+                            ? 'cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition'
+                            : 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                    });
+                    renderCatalog();
+                });
+            });
+        }
+
+        // ==================== 3. FILTER & RENDER KATALOG UTAMA ====================
+        function resetFilters() {
+            currentFilters = { grade: 'ALL', category: 'ALL', search: '' };
+            currentPage = 1;
+
+            const navSearch = document.getElementById('navSearchInput');
+            const mobileSearch = document.getElementById('mobileSearchInput');
+            if (navSearch) navSearch.value = '';
+            if (mobileSearch) mobileSearch.value = '';
+
+            document.querySelectorAll('.grade-btn').forEach(b => {
+                const isActive = b.dataset.grade === 'ALL';
+                b.className = isActive
+                    ? 'grade-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-madrasah-700 text-white shadow-sm transition'
+                    : 'grade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                const isActive = b.dataset.category === 'ALL';
+                b.className = isActive
+                    ? 'cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition'
+                    : 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+
+            renderCatalog();
+        }
+
+        function filterQuickCategory(categoryName) {
+            currentFilters.category = categoryName;
+            currentPage = 1;
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                const isMatch = b.dataset.category === categoryName;
+                b.className = isMatch
+                    ? 'cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-sm transition'
+                    : 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+            renderCatalog();
+            document.getElementById('katalogSection')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getFilteredBooks() {
+            return booksData.filter(book => {
+                const matchGrade = currentFilters.grade === 'ALL' || book.grade === currentFilters.grade;
+                const matchCategory = currentFilters.category === 'ALL' || book.category === currentFilters.category;
+                const q = currentFilters.search;
+                const matchSearch = !q ||
+                    book.title.toLowerCase().includes(q) ||
+                    book.subject.toLowerCase().includes(q) ||
+                    book.grade.toLowerCase().includes(q) ||
+                    book.publisher.toLowerCase().includes(q) ||
+                    book.description.toLowerCase().includes(q);
+                return matchGrade && matchCategory && matchSearch;
+            });
+        }
+
+        function renderCatalog() {
+            const filtered = getFilteredBooks();
+            const totalItems = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+            const paginatedBooks = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+            document.getElementById('heroTotalBooks').textContent = booksData.length;
+            document.getElementById('filterSummaryText').textContent =
+                `Ditemukan ${totalItems} judul buku (${currentFilters.grade === 'ALL' ? 'Semua Kelas' : currentFilters.grade} • ${currentFilters.category === 'ALL' ? 'Semua Rumpun' : currentFilters.category})`;
+
+            const grid = document.getElementById('booksGrid');
+            const emptyState = document.getElementById('emptyCatalogState');
+            const paginationBar = document.getElementById('catalogPaginationBar');
+
+            if (totalItems === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                paginationBar.classList.add('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            paginationBar.classList.remove('hidden');
+
+            grid.innerHTML = paginatedBooks.map(book => {
+                const inStock = Number(book.stock) > 0;
+                const badgeColor = book.category === 'PAI & Bahasa Arab'
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : book.category === 'Mapel Umum'
+                    ? 'bg-sky-100 text-sky-800 border-sky-200'
+                    : 'bg-amber-100 text-amber-800 border-amber-200';
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden group">
+                        <!-- Book Cover Visual -->
+                        <div class="relative p-5 bg-gradient-to-br ${book.gradient || 'from-madrasah-700 to-madrasah-900'} text-white book-spine min-h-[185px] flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-[11px] font-bold tracking-wide">
+                                    ${book.grade}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg ${inStock ? 'bg-emerald-400/25 text-emerald-100' : 'bg-rose-500/40 text-rose-100'} text-[11px] font-bold">
+                                    ${inStock ? `Stok: ${book.stock}` : 'Habis'}
+                                </span>
+                            </div>
+
+                            <div class="my-3">
+                                <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">${book.publisher}</p>
+                                <h4 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2">${book.title}</h4>
+                            </div>
+
+                            <div class="flex items-center justify-between text-[11px] text-white/75 pt-2 border-t border-white/15">
+                                <span>MTs Nurul Jalal</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/80 text-white font-bold text-[10px]">
+                                    <i data-lucide="file-text" class="w-3 h-3"></i> PDF
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Book Body -->
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div class="space-y-2.5">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${badgeColor}">
+                                    ${book.category}
+                                </span>
+                                <p class="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                                    ${book.description}
+                                </p>
+                            </div>
+
+                            <div class="space-y-2 pt-2 border-t border-slate-100">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="openReaderModal('${book.id}')"
+                                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs font-bold shadow-sm transition">
+                                        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                        <span>Baca</span>
+                                    </button>
+                                    <button onclick="downloadBookPdf('${book.id}')"
+                                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+                                        <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                                        <span>Unduh PDF</span>
+                                    </button>
+                                </div>
+                                <button onclick="openBorrowModal('${book.id}')" ${!inStock ? 'disabled' : ''}
+                                        class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition ${inStock ? 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900' : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                                    <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                                    <span>Pinjam Buku Fisik</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            renderPaginationControls(totalItems, totalPages, startIdx);
+            lucide.createIcons();
+        }
+
+        function renderPaginationControls(totalItems, totalPages, startIdx) {
+            const from = startIdx + 1;
+            const to = Math.min(startIdx + ITEMS_PER_PAGE, totalItems);
+            document.getElementById('paginationInfo').textContent = `Menampilkan ${from}–${to} dari ${totalItems} buku tersedia`;
+
+            const container = document.getElementById('paginationButtons');
+            let html = `
+                <button onclick="goToCatalogPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold transition ${currentPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'}">
+                    &laquo; Sebelumnya
+                </button>
+            `;
+
+            for (let i = 1; i <= totalPages; i++) {
+                html += `
+                    <button onclick="goToCatalogPage(${i})"
+                            class="w-8 h-8 rounded-xl text-xs font-bold transition ${i === currentPage ? 'bg-madrasah-700 text-white shadow-sm' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                        ${i}
+                    </button>
+                `;
+            }
+
+            html += `
+                <button onclick="goToCatalogPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold transition ${currentPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'}">
+                    Selanjutnya &raquo;
+                </button>
+            `;
+            container.innerHTML = html;
+        }
+
+        function goToCatalogPage(page) {
+            currentPage = page;
+            renderCatalog();
+            document.getElementById('katalogSection')?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== 4. E-READER MODAL & PDF DOWNLOAD ====================
+        function openReaderModal(bookId) {
+            const book = booksData.find(b => b.id === bookId);
+            if (!book) return;
+
+            activeReaderBook = book;
+            activeChapterIndex = 0;
+
+            document.getElementById('readerMetaBadge').textContent = `${book.grade} • ${book.category}`;
+            document.getElementById('readerBookTitle').textContent = book.title;
+
+            const pdfEmbedBox = document.getElementById('readerPdfEmbedBox');
+            const pdfIframe = document.getElementById('readerPdfIframe');
+            const pdfFileNameEl = document.getElementById('readerPdfFileName');
+
+            if (book.pdfData || book.pdfUrl) {
+                pdfEmbedBox.classList.remove('hidden');
+                pdfFileNameEl.textContent = book.pdfName || `${book.title}.pdf`;
+                pdfIframe.src = book.pdfData || book.pdfUrl;
+            } else {
+                pdfEmbedBox.classList.add('hidden');
+                pdfIframe.src = '';
+            }
+
+            renderReaderChapters();
+            renderReaderContent();
+            document.getElementById('readerModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReaderModal() {
+            document.getElementById('readerModal').classList.add('hidden');
+            document.getElementById('readerPdfIframe').src = '';
+            activeReaderBook = null;
+        }
+
+        function downloadActiveReaderPdf() {
+            if (!activeReaderBook) return;
+            downloadBookPdf(activeReaderBook.id);
+        }
+
+        function downloadBookPdf(bookId) {
+            const book = booksData.find(b => b.id === bookId);
+            if (!book) return;
+
+            const safeFileName = (book.pdfName || `${book.title.replace(/[^a-zA-Z0-9\s-]/g, '').trim().replace(/\s+/g, '_')}.pdf`);
+
+            // 1. Jika Admin mengunggah file PDF (Base64 Data URL)
+            if (book.pdfData) {
+                const link = document.createElement('a');
+                link.href = book.pdfData;
+                link.download = safeFileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast(`Mengunduh E-Book PDF "${book.title}"...`, 'success');
+                return;
+            }
+
+            // 2. Jika Admin memasukkan tautan/URL PDF eksternal
+            if (book.pdfUrl) {
+                window.open(book.pdfUrl, '_blank', 'noopener,noreferrer');
+                showToast(`Membuka tautan PDF "${book.title}"...`, 'info');
+                return;
+            }
+
+            // 3. Jika buku standar belum memiliki file lampiran PDF, buat file PDF digital otomatis dengan jsPDF
+            try {
+                if (window.jspdf && window.jspdf.jsPDF) {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+                    const margin = 18;
+                    const maxWidth = 210 - margin * 2;
+                    let y = 22;
+
+                    // Header Madrasah
+                    doc.setFillColor(6, 78, 59);
+                    doc.rect(0, 0, 210, 34, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(11);
+                    doc.text('PERPUSTAKAAN DIGITAL MTs NURUL JALAL', margin, 13);
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Alamat: Jl. Lintas Tebo-Bungo Km 02', margin, 19);
+                    doc.text(`Kategori: ${book.category} | Jenjang: ${book.grade} | Penerbit: ${book.publisher}`, margin, 25);
+
+                    y = 46;
+                    doc.setTextColor(15, 23, 42);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(16);
+                    const titleLines = doc.splitTextToSize(book.title, maxWidth);
+                    doc.text(titleLines, margin, y);
+                    y += titleLines.length * 7 + 4;
+
+                    doc.setDrawColor(203, 213, 225);
+                    doc.line(margin, y, 210 - margin, y);
+                    y += 8;
+
+                    doc.setFont('helvetica', 'italic');
+                    doc.setFontSize(10);
+                    doc.setTextColor(71, 85, 105);
+                    const descLines = doc.splitTextToSize(book.description, maxWidth);
+                    doc.text(descLines, margin, y);
+                    y += descLines.length * 5 + 8;
+
+                    // Chapters Content
+                    (book.chapters || []).forEach((ch) => {
+                        if (y > 260) {
+                            doc.addPage();
+                            y = 20;
+                        }
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(12);
+                        doc.setTextColor(4, 120, 87);
+                        const chTitleLines = doc.splitTextToSize(ch.title, maxWidth);
+                        doc.text(chTitleLines, margin, y);
+                        y += chTitleLines.length * 6 + 2;
+
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(10.5);
+                        doc.setTextColor(30, 41, 59);
+                        const contentLines = doc.splitTextToSize(ch.content, maxWidth);
+                        contentLines.forEach(line => {
+                            if (y > 275) {
+                                doc.addPage();
+                                y = 20;
+                            }
+                            doc.text(line, margin, y);
+                            y += 5.5;
+                        });
+                        y += 6;
+                    });
+
+                    doc.save(safeFileName);
+                    showToast(`E-Book PDF "${book.title}" berhasil diunduh!`, 'success');
+                } else {
+                    showToast('Pustaka PDF sedang dimuat, silakan coba sesaat lagi.', 'error');
+                }
+            } catch (err) {
+                console.error('PDF Error:', err);
+                showToast('Terjadi kendala saat membuat dokumen PDF.', 'error');
+            }
+        }
+
+        function renderReaderChapters() {
+            if (!activeReaderBook) return;
+            const listEl = document.getElementById('readerChapterList');
+            listEl.innerHTML = activeReaderBook.chapters.map((ch, idx) => {
+                const isActive = idx === activeChapterIndex;
+                return `
+                    <button onclick="selectReaderChapter(${idx})"
+                            class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition shrink-0 md:shrink ${isActive ? 'bg-madrasah-700 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                        ${ch.title}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectReaderChapter(idx) {
+            activeChapterIndex = idx;
+            renderReaderChapters();
+            renderReaderContent();
+        }
+
+        function navigateChapter(step) {
+            if (!activeReaderBook) return;
+            const target = activeChapterIndex + step;
+            if (target >= 0 && target < activeReaderBook.chapters.length) {
+                selectReaderChapter(target);
+            }
+        }
+
+        function renderReaderContent() {
+            if (!activeReaderBook) return;
+            const totalChapters = activeReaderBook.chapters.length;
+            const chapter = activeReaderBook.chapters[activeChapterIndex];
+
+            document.getElementById('readerChapterTag').textContent = `MATERI ${activeChapterIndex + 1} DARI ${totalChapters}`;
+            document.getElementById('readerChapterTitle').textContent = chapter.title;
+
+            const paragraphs = chapter.content.split('\n\n').map(p =>
+                `<p class="whitespace-pre-line">${p}</p>`
+            ).join('');
+            document.getElementById('readerChapterContent').innerHTML = paragraphs;
+
+            document.getElementById('readerProgressText').textContent = `Bagian ${activeChapterIndex + 1} dari ${totalChapters}`;
+            document.getElementById('prevChapterBtn').disabled = activeChapterIndex === 0;
+            document.getElementById('nextChapterBtn').disabled = activeChapterIndex === totalChapters - 1;
+            document.getElementById('readerScrollArea').scrollTop = 0;
+        }
+
+        function setReaderTheme(theme) {
+            const container = document.getElementById('readerContainer');
+            container.classList.remove('bg-white', 'text-slate-800', 'bg-[#f4ecd8]', 'text-[#5b4636]', 'bg-slate-900', 'text-slate-100');
+            if (theme === 'sepia') {
+                container.classList.add('bg-[#f4ecd8]', 'text-[#5b4636]');
+            } else if (theme === 'dark') {
+                container.classList.add('bg-slate-900', 'text-slate-100');
+            } else {
+                container.classList.add('bg-white', 'text-slate-800');
+            }
+        }
+
+        function changeReaderFont(delta) {
+            readerFontPercent = Math.min(140, Math.max(85, readerFontPercent + delta));
+            document.getElementById('readerChapterContent').style.fontSize = `${readerFontPercent}%`;
+        }
+
+        // ==================== 5. PEMINJAMAN BUKU & RIWAYAT SISWA ====================
+        function openBorrowModal(bookId) {
+            const book = booksData.find(b => b.id === bookId);
+            if (!book || Number(book.stock) <= 0) {
+                showToast('Maaf, stok buku ini sedang habis.', 'error');
+                return;
+            }
+
+            document.getElementById('borrowBookId').value = book.id;
+            document.getElementById('borrowBookTitleDisplay').textContent = book.title;
+            document.getElementById('borrowBookStockDisplay').textContent = `Stok tersedia: ${book.stock} eksemplar`;
+            document.getElementById('studentNameInput').value = '';
+            document.getElementById('studentClassInput').value = '';
+            document.getElementById('borrowModal').classList.remove('hidden');
+        }
+
+        function closeBorrowModal() {
+            document.getElementById('borrowModal').classList.add('hidden');
+        }
+
+        function submitBorrowForm(e) {
+            e.preventDefault();
+            const bookId = document.getElementById('borrowBookId').value;
+            const studentName = document.getElementById('studentNameInput').value.trim();
+            const studentClass = document.getElementById('studentClassInput').value;
+            const durationDays = Number(document.getElementById('borrowDurationInput').value) || 7;
+
+            const book = booksData.find(b => b.id === bookId);
+            if (!book || Number(book.stock) <= 0) {
+                showToast('Gagal meminjam: stok buku tidak mencukupi.', 'error');
+                return;
+            }
+
+            const borrowDate = new Date();
+            const dueDate = new Date();
+            dueDate.setDate(borrowDate.getDate() + durationDays);
+
+            const newLoan = {
+                id: 'LOAN-' + Date.now(),
+                bookId: book.id,
+                bookTitle: book.title,
+                studentName: studentName,
+                studentClass: studentClass,
+                borrowDate: borrowDate.toLocaleDateString('id-ID'),
+                dueDate: dueDate.toLocaleDateString('id-ID'),
+                status: 'Dipinjam'
+            };
+
+            book.stock = Number(book.stock) - 1;
+            loansData.unshift(newLoan);
+
+            saveBooksToStorage();
+            saveLoansToStorage();
+            renderCatalog();
+            closeBorrowModal();
+            showToast(`Berhasil! Buku "${book.title}" dipinjam oleh ${studentName} (${studentClass}).`, 'success');
+        }
+
+        function updateActiveLoanBadge() {
+            const activeCount = loansData.filter(l => l.status === 'Dipinjam').length;
+            const badge = document.getElementById('activeLoanBadge');
+            if (badge) badge.textContent = activeCount;
+        }
+
+        function openStudentHistoryModal() {
+            const listEl = document.getElementById('studentHistoryList');
+            if (loansData.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10">
+                        <p class="text-sm font-bold text-slate-700">Belum Ada Riwayat Peminjaman</p>
+                        <p class="text-xs text-slate-500 mt-1">Silakan pilih buku di katalog dan klik tombol "Pinjam".</p>
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = loansData.map(loan => {
+                    const isBorrowed = loan.status === 'Dipinjam';
+                    return `
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-slate-900">${loan.studentName}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-bold">Kelas ${loan.studentClass}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm font-semibold text-madrasah-800 mt-1">${loan.bookTitle}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Pinjam: ${loan.borrowDate} • Batas Kembali: ${loan.dueDate}</p>
+                            </div>
+                            <span class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-bold ${isBorrowed ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
+                                ${loan.status}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('studentHistoryModal').classList.remove('hidden');
+        }
+
+        function closeStudentHistoryModal() {
+            document.getElementById('studentHistoryModal').classList.add('hidden');
+        }
+
+        // ==================== 6. PORTAL ADMIN & MANAJEMEN ====================
+        function switchView(viewName) {
+            const catalogView = document.getElementById('catalogView');
+            const adminView = document.getElementById('adminView');
+
+            if (viewName === 'admin') {
+                if (!isAdminLoggedIn) {
+                    openAdminLoginModal();
+                    return;
+                }
+                catalogView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                renderAdminDashboard();
+            } else {
+                adminView.classList.add('hidden');
+                catalogView.classList.remove('hidden');
+                renderCatalog();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function handleAdminNavClick() {
+            if (isAdminLoggedIn) {
+                switchView('admin');
+            } else {
+                openAdminLoginModal();
+            }
+        }
+
+        function openAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function submitAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUsernameInput').value.trim();
+            const pass = document.getElementById('adminPasswordInput').value.trim();
+
+            if (user === 'admin' && pass === 'nuruljalal') {
+                isAdminLoggedIn = true;
+                localStorage.setItem(STORAGE_KEYS.ADMIN, 'true');
+                updateAdminNavUI();
+                closeAdminLoginModal();
+                switchView('admin');
+                showToast('Selamat datang di Portal Pustakawan MTs Nurul Jalal!', 'success');
+            } else {
+                showToast('Username atau Password salah! Gunakan admin / nuruljalal.', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            localStorage.removeItem(STORAGE_KEYS.ADMIN);
+            updateAdminNavUI();
+            switchView('catalog');
+            showToast('Anda telah keluar dari Portal Admin.', 'info');
+        }
+
+        function updateAdminNavUI() {
+            const navText = document.getElementById('adminNavText');
+            if (navText) {
+                navText.textContent = isAdminLoggedIn ? 'Dashboard Admin' : 'Portal Admin';
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            const booksTab = document.getElementById('adminBooksTab');
+            const loansTab = document.getElementById('adminLoansTab');
+            const booksBtn = document.getElementById('tabBooksBtn');
+            const loansBtn = document.getElementById('tabLoansBtn');
+
+            if (tabName === 'books') {
+                booksTab.classList.remove('hidden');
+                loansTab.classList.add('hidden');
+                booksBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-madrasah-700 text-white transition';
+                loansBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                booksTab.classList.add('hidden');
+                loansTab.classList.remove('hidden');
+                loansBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-madrasah-700 text-white transition';
+                booksBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+            }
+        }
+
+        function renderAdminDashboard() {
+            const totalTitles = booksData.length;
+            const totalCopies = booksData.reduce((sum, b) => sum + (Number(b.stock) || 0), 0);
+            const activeLoansList = loansData.filter(l => l.status === 'Dipinjam');
+            const uniqueStudents = new Set(activeLoansList.map(l => `${l.studentName}-${l.studentClass}`)).size;
+
+            document.getElementById('statTotalTitles').textContent = totalTitles;
+            document.getElementById('statTotalCopies').textContent = totalCopies;
+            document.getElementById('statActiveLoans').textContent = activeLoansList.length;
+            document.getElementById('statUniqueStudents').textContent = uniqueStudents;
+
+            renderAdminBooksTable();
+            renderAdminLoansTable();
+            lucide.createIcons();
+        }
+
+        function handleAdminBookSearch(val) {
+            adminBookSearchQuery = val.toLowerCase().trim();
+            adminBooksPage = 1;
+            renderAdminBooksTable();
+        }
+
+        function renderAdminBooksTable() {
+            const tbody = document.getElementById('adminBooksTableBody');
+            const filtered = booksData.filter(b =>
+                !adminBookSearchQuery ||
+                b.title.toLowerCase().includes(adminBookSearchQuery) ||
+                b.subject.toLowerCase().includes(adminBookSearchQuery) ||
+                b.grade.toLowerCase().includes(adminBookSearchQuery) ||
+                b.category.toLowerCase().includes(adminBookSearchQuery)
+            );
+
+            const totalItems = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_ITEMS_PER_PAGE));
+            if (adminBooksPage > totalPages) adminBooksPage = totalPages;
+
+            const startIdx = (adminBooksPage - 1) * ADMIN_ITEMS_PER_PAGE;
+            const paginated = filtered.slice(startIdx, startIdx + ADMIN_ITEMS_PER_PAGE);
+
+            if (totalItems === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-sm">Tidak ada koleksi buku yang sesuai pencarian.</td></tr>`;
+                document.getElementById('adminBooksPageInfo').textContent = 'Menampilkan 0 buku';
+                document.getElementById('adminBooksPageBtns').innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = paginated.map(book => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <p class="font-bold text-slate-900">${book.title}</p>
+                            ${(book.pdfData || book.pdfUrl)
+                                ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">PDF Unggahan</span>`
+                                : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-semibold">PDF Auto</span>`}
+                        </div>
+                        <p class="text-xs text-slate-500">${book.publisher}</p>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${book.grade}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs font-medium text-slate-600">${book.category}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${Number(book.stock) > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                            ${book.stock} eks
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="downloadBookPdf('${book.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition" title="Unduh PDF">PDF</button>
+                        <button onclick="openBookFormModal('${book.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">Edit</button>
+                        <button onclick="confirmDeleteBook('${book.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const from = startIdx + 1;
+            const to = Math.min(startIdx + ADMIN_ITEMS_PER_PAGE, totalItems);
+            document.getElementById('adminBooksPageInfo').textContent = `Menampilkan ${from}–${to} dari ${totalItems} judul buku`;
+
+            let pageHtml = `<button onclick="goToAdminBooksPage(${adminBooksPage - 1})" ${adminBooksPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold ${adminBooksPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'}">&laquo; Prev</button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                pageHtml += `<button onclick="goToAdminBooksPage(${i})" class="w-7 h-7 rounded-lg text-xs font-bold ${i === adminBooksPage ? 'bg-madrasah-700 text-white' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'}">${i}</button>`;
+            }
+            pageHtml += `<button onclick="goToAdminBooksPage(${adminBooksPage + 1})" ${adminBooksPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold ${adminBooksPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'}">Next &raquo;</button>`;
+            document.getElementById('adminBooksPageBtns').innerHTML = pageHtml;
+        }
+
+        function goToAdminBooksPage(page) {
+            adminBooksPage = page;
+            renderAdminBooksTable();
+        }
+
+        function renderAdminLoansTable() {
+            const tbody = document.getElementById('adminLoansTableBody');
+            const totalItems = loansData.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_ITEMS_PER_PAGE));
+            if (adminLoansPage > totalPages) adminLoansPage = totalPages;
+
+            const startIdx = (adminLoansPage - 1) * ADMIN_ITEMS_PER_PAGE;
+            const paginated = loansData.slice(startIdx, startIdx + ADMIN_ITEMS_PER_PAGE);
+
+            if (totalItems === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-sm">Belum ada transaksi peminjaman buku.</td></tr>`;
+                document.getElementById('adminLoansPageInfo').textContent = 'Menampilkan 0 data sirkulasi';
+                document.getElementById('adminLoansPageBtns').innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = paginated.map(loan => {
+                const isBorrowed = loan.status === 'Dipinjam';
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4">
+                            <p class="font-bold text-slate-900">${loan.studentName}</p>
+                            <p class="text-xs text-slate-500">Kelas ${loan.studentClass}</p>
+                        </td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-800">${loan.bookTitle}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600">
+                            Pinjam: ${loan.borrowDate}<br>
+                            Kembali: ${loan.dueDate}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isBorrowed ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                                ${loan.status}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            ${isBorrowed
+                                ? `<button onclick="returnBorrowedBook('${loan.id}')" class="px-3 py-1.5 rounded-lg bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs font-bold transition">Kembalikan</button>`
+                                : `<span class="text-xs text-slate-400 font-semibold">Selesai</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const from = startIdx + 1;
+            const to = Math.min(startIdx + ADMIN_ITEMS_PER_PAGE, totalItems);
+            document.getElementById('adminLoansPageInfo').textContent = `Menampilkan ${from}–${to} dari ${totalItems} transaksi`;
+
+            let pageHtml = `<button onclick="goToAdminLoansPage(${adminLoansPage - 1})" ${adminLoansPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold ${adminLoansPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'}">&laquo; Prev</button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                pageHtml += `<button onclick="goToAdminLoansPage(${i})" class="w-7 h-7 rounded-lg text-xs font-bold ${i === adminLoansPage ? 'bg-madrasah-700 text-white' : 'border border-slate-200 text-slate-700 hover:bg-slate-100'}">${i}</button>`;
+            }
+            pageHtml += `<button onclick="goToAdminLoansPage(${adminLoansPage + 1})" ${adminLoansPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold ${adminLoansPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-100'}">Next &raquo;</button>`;
+            document.getElementById('adminLoansPageBtns').innerHTML = pageHtml;
+        }
+
+        function goToAdminLoansPage(page) {
+            adminLoansPage = page;
+            renderAdminLoansTable();
+        }
+
+        function returnBorrowedBook(loanId) {
+            const loan = loansData.find(l => l.id === loanId);
+            if (!loan || loan.status === 'Dikembalikan') return;
+
+            loan.status = 'Dikembalikan';
+            const book = booksData.find(b => b.id === loan.bookId);
+            if (book) {
+                book.stock = (Number(book.stock) || 0) + 1;
+            }
+
+            saveBooksToStorage();
+            saveLoansToStorage();
+            renderAdminDashboard();
+            showToast(`Buku "${loan.bookTitle}" telah dikembalikan oleh ${loan.studentName}.`, 'success');
+        }
+
+        // ==================== 7. CRUD BOOK MODAL & CONFIRMATION DIALOG ====================
+        function handlePdfFileSelect(event) {
+            const file = event.target.files?.[0];
+            const statusText = document.getElementById('pdfUploadStatusText');
+            const clearBtn = document.getElementById('clearPdfUploadBtn');
+
+            if (!file) return;
+
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                showToast('Harap pilih file berformat PDF (.pdf).', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const maxBytes = 3.5 * 1024 * 1024; // 3.5 MB limit for localStorage safety
+            if (file.size > maxBytes) {
+                showToast('Ukuran file PDF melebihi 3.5 MB. Gunakan URL PDF eksternal untuk file berukuran besar.', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempUploadedPdfData = e.target.result;
+                tempUploadedPdfName = file.name;
+                statusText.innerHTML = `<span class="text-emerald-700 font-bold">File siap disimpan:</span> ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+                clearBtn.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedPdf() {
+            tempUploadedPdfData = null;
+            tempUploadedPdfName = '';
+            document.getElementById('bookPdfFileInput').value = '';
+            document.getElementById('bookPdfUrlInput').value = '';
+            document.getElementById('pdfUploadStatusText').textContent = 'Belum ada file PDF diunggah. Maksimal ukuran file lokal ±3 MB agar tersimpan lancar di browser.';
+            document.getElementById('clearPdfUploadBtn').classList.add('hidden');
+        }
+
+        function openBookFormModal(bookId = null) {
+            const modal = document.getElementById('bookFormModal');
+            const titleEl = document.getElementById('bookFormModalTitle');
+            const statusText = document.getElementById('pdfUploadStatusText');
+            const clearBtn = document.getElementById('clearPdfUploadBtn');
+
+            document.getElementById('bookPdfFileInput').value = '';
+
+            if (bookId) {
+                const book = booksData.find(b => b.id === bookId);
+                if (!book) return;
+                titleEl.textContent = 'Edit Data Koleksi Buku';
+                document.getElementById('editBookId').value = book.id;
+                document.getElementById('bookTitleInput').value = book.title;
+                document.getElementById('bookSubjectInput').value = book.subject;
+                document.getElementById('bookGradeInput').value = book.grade;
+                document.getElementById('bookCategoryInput').value = book.category;
+                document.getElementById('bookPublisherInput').value = book.publisher;
+                document.getElementById('bookStockInput').value = book.stock;
+                document.getElementById('bookDescInput').value = book.description;
+                document.getElementById('bookContentInput').value = book.chapters?.[0]?.content || book.description;
+                document.getElementById('bookPdfUrlInput').value = book.pdfUrl || '';
+
+                tempUploadedPdfData = book.pdfData || null;
+                tempUploadedPdfName = book.pdfName || '';
+
+                if (book.pdfData) {
+                    statusText.innerHTML = `<span class="text-emerald-700 font-bold">PDF Terlampir:</span> ${book.pdfName || 'Dokumen-PDF.pdf'}`;
+                    clearBtn.classList.remove('hidden');
+                } else if (book.pdfUrl) {
+                    statusText.innerHTML = `<span class="text-sky-700 font-bold">Menggunakan URL PDF eksternal.</span>`;
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    statusText.textContent = 'Menggunakan PDF digital otomatis dari materi buku (atau unggah file PDF baru di atas).';
+                    clearBtn.classList.add('hidden');
+                }
+            } else {
+                titleEl.textContent = 'Tambah Koleksi Buku Baru';
+                document.getElementById('editBookId').value = '';
+                document.getElementById('bookTitleInput').value = '';
+                document.getElementById('bookSubjectInput').value = '';
+                document.getElementById('bookGradeInput').value = 'Kelas VII';
+                document.getElementById('bookCategoryInput').value = 'PAI & Bahasa Arab';
+                document.getElementById('bookPublisherInput').value = 'Kemenag RI';
+                document.getElementById('bookStockInput').value = '25';
+                document.getElementById('bookDescInput').value = '';
+                document.getElementById('bookContentInput').value = '';
+                document.getElementById('bookPdfUrlInput').value = '';
+                tempUploadedPdfData = null;
+                tempUploadedPdfName = '';
+                statusText.textContent = 'Belum ada file PDF diunggah. Maksimal ukuran file lokal ±3 MB agar tersimpan lancar di browser.';
+                clearBtn.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeBookFormModal() {
+            document.getElementById('bookFormModal').classList.add('hidden');
+        }
+
+        function submitBookForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editBookId').value;
+            const title = document.getElementById('bookTitleInput').value.trim();
+            const subject = document.getElementById('bookSubjectInput').value.trim();
+            const grade = document.getElementById('bookGradeInput').value;
+            const category = document.getElementById('bookCategoryInput').value;
+            const publisher = document.getElementById('bookPublisherInput').value.trim();
+            const stock = Number(document.getElementById('bookStockInput').value) || 0;
+            const description = document.getElementById('bookDescInput').value.trim();
+            const chapterText = document.getElementById('bookContentInput').value.trim();
+            const pdfUrl = document.getElementById('bookPdfUrlInput').value.trim();
+
+            try {
+                if (editId) {
+                    const book = booksData.find(b => b.id === editId);
+                    if (book) {
+                        book.title = title;
+                        book.subject = subject;
+                        book.grade = grade;
+                        book.category = category;
+                        book.publisher = publisher;
+                        book.stock = stock;
+                        book.description = description;
+                        book.pdfData = tempUploadedPdfData;
+                        book.pdfName = tempUploadedPdfName || (pdfUrl ? `${title}.pdf` : '');
+                        book.pdfUrl = pdfUrl;
+                        if (book.chapters && book.chapters.length > 0) {
+                            book.chapters[0].content = chapterText;
+                        }
+                    }
+                    saveBooksToStorage();
+                    showToast(`Perubahan pada "${title}" berhasil disimpan.`, 'success');
+                } else {
+                    const gradients = {
+                        'PAI & Bahasa Arab': 'from-emerald-700 to-teal-900',
+                        'Mapel Umum': 'from-blue-700 to-indigo-900',
+                        'Literasi & Referensi': 'from-amber-700 to-stone-900'
+                    };
+                    booksData.unshift({
+                        id: 'BOOK-' + Date.now(),
+                        title,
+                        subject,
+                        grade,
+                        category,
+                        publisher,
+                        stock,
+                        gradient: gradients[category] || 'from-madrasah-700 to-madrasah-900',
+                        description,
+                        pdfData: tempUploadedPdfData,
+                        pdfName: tempUploadedPdfName || (pdfUrl ? `${title}.pdf` : ''),
+                        pdfUrl: pdfUrl,
+                        chapters: [
+                            { title: `Bab 1: Materi Pokok ${subject}`, content: chapterText },
+                            { title: `Bab 2: Ringkasan & Evaluasi`, content: `${description}\n\nPelajari materi ini dengan saksama bersama guru pengampu di MTs Nurul Jalal.` }
+                        ]
+                    });
+                    saveBooksToStorage();
+                    showToast(`Buku baru "${title}" berhasil ditambahkan ke katalog.`, 'success');
+                }
+
+                closeBookFormModal();
+                renderAdminDashboard();
+            } catch (storageErr) {
+                showToast('Gagal menyimpan: ukuran file PDF terlalu besar untuk penyimpanan browser. Coba gunakan file lebih kecil atau tautan URL PDF.', 'error');
+            }
+        }
+
+        function confirmDeleteBook(bookId) {
+            const book = booksData.find(b => b.id === bookId);
+            if (!book) return;
+            openConfirmDialog(
+                'Hapus Koleksi Buku?',
+                `Buku "${book.title}" akan dihapus permanen dari katalog perpustakaan.`,
+                () => deleteBook(bookId)
+            );
+        }
+
+        function openResetConfirmModal() {
+            openConfirmDialog(
+                'Reset Data Perpustakaan?',
+                'Seluruh perubahan katalog dan riwayat peminjaman akan dikembalikan ke 46 buku standar awal.',
+                () => resetAllDataToDefault()
+            );
+        }
+
+        function openConfirmDialog(title, message, onProceed) {
+            document.getElementById('confirmDialogTitle').textContent = title;
+            document.getElementById('confirmDialogMessage').textContent = message;
+            const proceedBtn = document.getElementById('confirmDialogProceedBtn');
+            proceedBtn.onclick = () => {
+                closeConfirmDialog();
+                onProceed();
+            };
+            document.getElementById('confirmDialogModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirmDialogModal').classList.add('hidden');
+        }
+
+        function deleteBook(bookId) {
+            const idx = booksData.findIndex(b => b.id === bookId);
+            if (idx === -1) return;
+            const deletedTitle = booksData[idx].title;
+            booksData.splice(idx, 1);
+            saveBooksToStorage();
+            renderAdminDashboard();
+            showToast(`Buku "${deletedTitle}" berhasil dihapus dari katalog.`, 'info');
+        }
+
+        function resetAllDataToDefault() {
+            booksData = buildInitialBooks();
+            loansData = [];
+            adminBooksPage = 1;
+            adminLoansPage = 1;
+            currentPage = 1;
+            saveBooksToStorage();
+            saveLoansToStorage();
+            renderAdminDashboard();
+            showToast('Seluruh data perpustakaan telah dikembalikan ke pengaturan awal.', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-madrasah-800 text-white border-madrasah-600',
+                error: 'bg-rose-700 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==================== 8. CETAK LAPORAN RESMI BERKOP MADRASAH ====================
+        function printLibraryReport() {
+            const printArea = document.getElementById('printArea');
+            const todayFormatted = new Date().toLocaleDateString('id-ID', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            const totalCopies = booksData.reduce((sum, b) => sum + (Number(b.stock) || 0), 0);
+            const activeLoansCount = loansData.filter(l => l.status === 'Dipinjam').length;
+
+            printArea.innerHTML = `
+                <div style="font-family: Arial, sans-serif; color: #000; padding: 10px;">
+                    <table style="width: 100%; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 16px;">
+                        <tr>
+                            <td style="width: 80px; text-align: center;">
+                                <img src="https://i.ibb.co.com/Kcdf3y8b/img011.jpg" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;" />
+                            </td>
+                            <td style="text-align: center;">
+                                <div style="font-size: 13px; font-weight: bold; letter-spacing: 1px;">YAYASAN PENDIDIKAN ISLAM NURUL JALAL</div>
+                                <div style="font-size: 20px; font-weight: bold; margin: 2px 0;">MADRASAH TSANAWIYAH (MTs) NURUL JALAL</div>
+                                <div style="font-size: 12px;">Alamat: Jl. Lintas Tebo-Bungo Km 02 • Perpustakaan Digital Madrasah</div>
+                            </td>
+                            <td style="width: 80px;"></td>
+                        </tr>
+                    </table>
+
+                    <div style="text-align: center; margin-bottom: 16px;">
+                        <h3 style="margin: 0; font-size: 15px; text-decoration: underline;">LAPORAN INVENTARIS KOLEKSI & SIRKULASI PERPUSTAKAAN</h3>
+                        <p style="margin: 4px 0 0; font-size: 11px;">Dicetak pada: ${todayFormatted}</p>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px;">
+                        <tr>
+                            <td style="border: 1px solid #444; padding: 6px 10px;"><strong>Total Judul Buku:</strong> ${booksData.length} Judul</td>
+                            <td style="border: 1px solid #444; padding: 6px 10px;"><strong>Total Eksemplar Tersedia:</strong> ${totalCopies} Eksemplar</td>
+                            <td style="border: 1px solid #444; padding: 6px 10px;"><strong>Sedang Dipinjam:</strong> ${activeLoansCount} Buku</td>
+                        </tr>
+                    </table>
+
+                    <h4 style="font-size: 13px; margin: 12px 0 6px;">A. Daftar Inventaris Buku Mata Pelajaran</h4>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 20px;">
+                        <thead>
+                            <tr style="background: #f0f0f0;">
+                                <th style="border: 1px solid #444; padding: 6px; width: 35px;">No</th>
+                                <th style="border: 1px solid #444; padding: 6px; text-align: left;">Judul Buku</th>
+                                <th style="border: 1px solid #444; padding: 6px;">Kelas</th>
+                                <th style="border: 1px solid #444; padding: 6px;">Kategori</th>
+                                <th style="border: 1px solid #444; padding: 6px;">Penerbit</th>
+                                <th style="border: 1px solid #444; padding: 6px; width: 55px;">Stok</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${booksData.map((b, i) => `
+                                <tr>
+                                    <td style="border: 1px solid #444; padding: 5px; text-align: center;">${i + 1}</td>
+                                    <td style="border: 1px solid #444; padding: 5px;">${b.title}</td>
+                                    <td style="border: 1px solid #444; padding: 5px; text-align: center;">${b.grade}</td>
+                                    <td style="border: 1px solid #444; padding: 5px;">${b.category}</td>
+                                    <td style="border: 1px solid #444; padding: 5px;">${b.publisher}</td>
+                                    <td style="border: 1px solid #444; padding: 5px; text-align: center;">${b.stock}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    <div style="width: 100%; margin-top: 24px; font-size: 12px;">
+                        <div style="float: right; width: 230px; text-align: center;">
+                            <p style="margin: 0;">Mengetahui,<br>Kepala Perpustakaan MTs Nurul Jalal</p>
+                            <br><br><br>
+                            <p style="margin: 0; font-weight: bold; text-decoration: underline;">( ........................................ )</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            printArea.classList.remove('hidden');
+            window.print();
+            setTimeout(() => {
+                printArea.classList.add('hidden');
+            }, 500);
+        }
+
+        // Jalankan Aplikasi saat DOM Selesai Dimuat
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
